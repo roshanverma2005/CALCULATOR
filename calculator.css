@@ -1,0 +1,114 @@
+:root{
+    --bg:#0f1724;
+    --panel:#111827;
+    --accent:#06b6d4;
+    --muted:#94a3b8;
+    --glass: rgba(255,255,255,0.03);
+    --btn-hover: rgba(255,255,255,0.04);
+    --radius:14px;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background: linear-gradient(180deg,#cb1313 0%, #abbfc3 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    color:#f0f2f5;
+  }
+
+  .calculator {
+    width: min(420px, 96vw);
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius: var(--radius);
+    padding:20px;
+    box-shadow: 0 8px 30px rgba(2,6,23,0.7);
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+
+  .display {
+    background: var(--glass);
+    border-radius: 12px;
+    padding: 16px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    margin-bottom:16px;
+  }
+  .expr {
+    font-size: 1.05rem;
+    color: var(--muted);
+    word-break: break-all;
+    min-height:20px;
+  }
+  .result {
+    font-size: 1.9rem;
+    font-weight:700;
+    text-align:right;
+    letter-spacing:0.5px;
+  }
+  .preview {
+    font-size:0.9rem;
+    color: #000305;
+    text-align:right;
+  }
+
+  .keys {
+    display:grid;
+    grid-template-columns: repeat(4,1fr);
+    gap:10px;
+  }
+
+  button.key {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.04);
+    padding:16px;
+    border-radius:10px;
+    font-size:1.05rem;
+    cursor:pointer;
+    transition: transform .06s ease, background-color.12s ease;
+    user-select:none;
+  }
+  button.key:active{ transform: translateY(1px); }
+  button.key:hover{ background: var(--btn-hover); }
+
+  button.op {
+    background: linear-gradient(180deg, rgba(6,182,212,0.12), rgba(6,182,212,0.08));
+    border: 1px solid rgba(6,182,212,0.14);
+    color:var(--accent);
+    font-weight:600;
+  }
+
+  button.equal {
+    grid-column: span 2;
+    background: linear-gradient(180deg,#06b6d4,#028db1);
+    color:#08111a;
+    font-weight:800;
+    box-shadow: 0 6px 18px rgba(6,182,212,0.12);
+  }
+
+  button.action {
+    background: linear-gradient(180deg, rgba(255,120,120,0.06), rgba(255,120,120,0.03));
+    border: 1px solid rgba(255,120,120,0.06);
+    color:#ff8b8b;
+    font-weight:700;
+  }
+
+  .footer {
+    margin-top:12px;
+    font-size:0.85rem;
+    color: #9fb7c6;
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  /* responsive tweak */
+  @media (max-width:420px){
+    .display{padding:12px}
+    button.key{padding:12px;font-size:1rem}
+    .result{font-size:1.5rem}
+  }

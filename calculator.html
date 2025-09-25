@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Basic Calculator</title>
+<link rel="stylesheet" href="calculator.css">
+</head>
+<body>
+  <main class="calculator" role="application" aria-label="Calculator">
+    <div class="display" aria-live="polite">
+      <div class="expr" id="expression" aria-hidden="false">0</div>
+      <div class="result" id="result">0</div>
+      <div class="preview" id="preview">Preview: 0</div>
+    </div>
+
+    <div class="keys" role="grid" aria-label="Calculator keys">
+      <!-- Row 1 -->
+      <button class="key action" data-action="clear">C</button>
+      <button class="key action" data-action="del">⌫</button>
+      <button class="key op" data-key="(">(</button>
+      <button class="key op" data-key=")">)</button>
+
+      <!-- Row 2 -->
+      <button class="key" data-key="7">7</button>
+      <button class="key" data-key="8">8</button>
+      <button class="key" data-key="9">9</button>
+      <button class="key op" data-key="÷">÷</button>
+
+      <!-- Row 3 -->
+      <button class="key" data-key="4">4</button>
+      <button class="key" data-key="5">5</button>
+      <button class="key" data-key="6">6</button>
+      <button class="key op" data-key="×">×</button>
+
+      <!-- Row 4 -->
+      <button class="key" data-key="1">1</button>
+      <button class="key" data-key="2">2</button>
+      <button class="key" data-key="3">3</button>
+      <button class="key op" data-key="-">−</button>
+
+      <!-- Row 5 -->
+      <button class="key" data-key="0">0</button>
+      <button class="key" data-key=".">.</button>
+      <button class="key equal" data-action="equals">=</button>
+      <button class="key op" data-key="+">+</button>
+    </div>
+
+    <div class="footer">
+      <div>Tip: Use keyboard (numbers, + - * /, Enter, Backspace)</div>
+      <div>Real-time result</div>
+    </div>
+  </main>
+
+<script>
+(() => {
+  const exprEl = document.getElementById('expression');
+  const resultEl = document.getElementById('result');
+  const previewEl = document.getElementById('preview');
+  const keys = document.querySelectorAll('button.key');
+
+  // Keep expression string
+  let expression = '';
+
+  // Allowed characters for evaluation (digits, operators, parentheses, dot, spaces)
+  const allowed = /^[0-9+\-*/().\s]+$/;
+
+  // Map display operator chars to JS ops
+  function toJsExpr(s){
+    return s.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+  }
+
+  function updateDisplay(){
+    exprEl.textContent = expression || '0';
+    // Try to evaluate for preview
+    const jsExpr = toJsExpr(expression);
+    try{
+      // sanitize: only allowed characters
+      if(jsExpr.trim() === '') {
+        resultEl.textContent = '0';
+        previewEl.textContent = 'Preview: 0';
+        return;
+      }
+      if(!allowed.test(jsExpr)){
+        previewEl.textContent = 'Preview: invalid chars';
+        return;
+      }
+      // Evaluate safely in Function scope
+      const val = Function('"use strict"; return (' + jsExpr + ')')();
+      // Format number: limit to 10 decimal places max, remove trailing zeros
+      const pretty = (typeof val === 'number' && isFinite(val))
+        ? Number.parseFloat(val.toFixed(10)).toString()
+        : 'Error';
+      previewEl.textContent = 'Preview: ' + pretty;
+      resultEl.textContent = pretty;
+    }catch(e){
+      previewEl.textContent = 'Preview: error';
+      resultEl.textContent = '—';
+    }
+  }
+
+  function insert(char){
+    // Basic prevention: don't insert multiple dots directly after a dot in a number
+    // (simple heuristic) — allow user flexibility
+    expression += char;
+    updateDisplay();
+  }
+
+  function clearAll(){
+    expression = '';
+    updateDisplay();
+  }
+
+  function deleteOne(){
+    expression = expression.slice(0, -1);
+    updateDisplay();
+  }
+
+  function computeResult(){
+    const jsExpr = toJsExpr(expression);
+    try{
+      if(!allowed.test(jsExpr) || jsExpr.trim()==='') {
+        resultEl.textContent = '0';
+        return;
+      }
+      const val = Function('"use strict"; return (' + jsExpr + ')')();
+      if(typeof val === 'number' && isFinite(val)){
+        const pretty = Number.parseFloat(val.toFixed(10)).toString();
+        expression = pretty; // show result as new expression (like calculators do)
+        updateDisplay();
+      } else {
+        resultEl.textContent = 'Error';
+      }
+    }catch(e){
+      resultEl.textContent = 'Error';
+    }
+  }
+
+  // Button clicks
+  keys.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.key;
+      const action = btn.dataset.action;
+      if(action === 'clear'){
+        clearAll();
+      } else if(action === 'del'){
+        deleteOne();
+      } else if(action === 'equals'){
+        computeResult();
+      } else if(k){
+        insert(k);
+      }
+    });
+  });
+
+  // Keyboard support
+  window.addEventListener('keydown', (ev) => {
+    const k = ev.key;
+
+    // Prevent default for Enter to avoid form submit behavior (page may not have form)
+    if(k === 'Enter') ev.preventDefault();
+
+    if(/^[0-9]$/.test(k)) { insert(k); return; }
+    if(k === '.') { insert('.'); return; }
+
+    // operators: + - * / or their unicode variants
+    if(k === '+' || k === '-' || k === '*' || k === '/') {
+      // map * and / to × and ÷ for display clarity
+      const map = {'+':'+','-':'−','*':'×','/':'÷'};
+      insert(map[k] || k);
+      return;
+    }
+
+    if(k === 'Backspace') { deleteOne(); return; }
+    if(k === 'Escape') { clearAll(); return; }
+    if(k === 'Enter') { computeResult(); return; }
+    if(k === '(' || k === ')') { insert(k); return; }
+
+    // Additional convenience: = key also equals
+    if(k === '=') { computeResult(); return; }
+  });
+
+  // Initialize
+  clearAll();
+})();
+</script>
+</body>
+</html>
